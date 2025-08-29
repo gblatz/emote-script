@@ -1,0 +1,431 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+--// CYAN NUCLEAR STYLING PARAMETERS
+local GUI_COLOR = Color3.fromRGB(0, 183, 235)  -- NEON CYAN
+local BACKGROUND_COLOR = Color3.fromRGB(25, 25, 35) -- DEEP SPACE GREY
+local FONT_COLOR = Color3.new(1,1,1)
+local ACTIVE_COLOR = Color3.fromRGB(0, 100, 150) -- ACTIVE EMOTE COLOR
+local SEARCH_HIGHLIGHT = Color3.fromRGB(0, 255, 200) -- SEARCH HIGHLIGHT COLOR
+
+--// EMOTE DATA WITH STATE TRACKING
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+
+--// CYAN NUCLEAR STYLING PARAMETERS
+local GUI_COLOR = Color3.fromRGB(0, 183, 235) -- NEON CYAN
+local BACKGROUND_COLOR = Color3.fromRGB(25, 25, 35) -- DEEP SPACE GREY
+local FONT_COLOR = Color3.new(1,1,1)
+local ACTIVE_COLOR = Color3.fromRGB(0, 100, 150) -- ACTIVE EMOTE COLOR
+local SEARCH_HIGHLIGHT = Color3.fromRGB(0, 255, 200) -- SEARCH HIGHLIGHT COLOR
+
+
+--// EMOTE DATA WITH STATE TRACKING
+local EMOTES = {
+["Michael Myers dance"] = {id = "rbxassetid://85333665002812", playing = false, track = nil},
+["TRIP OUT"] = {id = "rbxassetid://135562069901689", playing = false, track = nil},
+["CHICAGO SHUFFLE"] = {id = "rbxassetid://91425926553073", playing = false, track = nil},
+["NYC STURDY v1"] = {id = "rbxassetid://121837910480221", playing = false, track = nil},
+["JERSEY SHARP BOUNCE"] = {id = "rbxassetid://73556721552100", playing = false, track = nil},
+["CHICAGO FOOTWORK"] = {id = "rbxassetid://111984812526183", playing = false, track = nil},
+["Louisiana Jiggin"] = {id = "rbxassetid://121856481052373", playing = false, track = nil},
+["Li Cam On Go"] = {id = "rbxassetid://91369191493649", playing = false, track = nil},
+["Chicago Footwork 2"] = {id = "rbxassetid://100322677246143", playing = false, track = nil},
+["Hit Dem Folks"] = {id = "rbxassetid://134499922212008", playing = false, track = nil},
+["Jerk"] = {id = "rbxassetid://108097166739598", playing = false, track = nil},
+["Crank that Soulja"] = {id = "rbxassetid://129740820935797", playing = false, track = nil},
+["Catdaddy"] = {id = "rbxassetid://99305814205785", playing = false, track = nil},
+["She Was A Fairy"] = {id = "rbxassetid://111697894975378", playing = false, track = nil},
+["TikTok Eating Dance"] = {id = "rbxassetid://101878849434414", playing = false, track = nil},
+["Last Forever"] = {id = "rbxassetid://103441760985193", playing = false, track = nil},
+["Biblically Accurate Emote"] = {id = "rbxassetid://109873544976020", playing = false, track = nil},
+["Lick You Up And Down"] = {id = "rbxassetid://136494657202841", playing = false, track = nil},
+["I Wanna Run Away"] = {id = "rbxassetid://78510387198062", playing = false, track = nil},
+["Diggin In Yo Butt"] = {id = "rbxassetid://82686542709410", playing = false, track = nil},
+["Baddie Shake"] = {id = "rbxassetid://134338339088355", playing = false, track = nil},
+["Druski Pop Out"] = {id = "rbxassetid://111060112236071", playing = false, track = nil},
+["Xaviersobased Emote"] = {id = "rbxassetid://90802740360125", playing = false, track = nil},
+["Twerking"] = {id = "rbxassetid://107862849749608", playing = false, track = nil},
+["[Aura Farm] Wall Lean Idle"] = {id = "rbxassetid://136687532783709", playing = false, track = nil},
+["Shattered"] = {id = "rbxassetid://79757971761739", playing = false, track = nil},
+["Big Papa Squat"] = {id = "rbxassetid://104151027065011", playing = false, track = nil},
+["Bird"] = {id = "rbxassetid://85513310484654", playing = false, track = nil},
+["tanging philly"] = {id = "rbxassetid://131094292737962", playing = false, track = nil},
+["Michael Myers bounce"] = {id = "rbxassetid://129357062468183", playing = false, track = nil},
+["Baddie Hips"] = {id = "rbxassetid://73517007972710", playing = false, track = nil},
+["Hip Dance"] = {id = "rbxassetid://138671912289772", playing = false, track = nil},
+-- Newly added per your request
+["Blue Shirt Guy Dancing"] = {id = "rbxassetid://133551169796944", playing = false, track = nil},
+["Hip Bounce"] = {id = "rbxassetid://103606174140721", playing = false, track = nil},
+["Proxima Creatura"] = {id = "rbxassetid://137173644717027", playing = false, track = nil},
+["Custom Emote 1"] = {id = "rbxassetid://113141287442492", playing = false, track = nil},
+["Flopping Fish"] = {id = "rbxassetid://79075971527754", playing = false, track = nil},
+["Stylish Floating"] = {id = "rbxassetid://112089880074848", playing = false, track = nil},
+["Big Hand Wave"] = {id = "rbxassetid://77304386644418", playing = false, track = nil}
+}
+
+--// CREATE MAIN GUI (SCORPION-STYLE)
+local ScorpionGUI = Instance.new("ScreenGui")
+ScorpionGUI.Name = "@gblatz on discord"
+ScorpionGUI.ResetOnSpawn = false
+ScorpionGUI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+--// MAIN FRAME (DARK MATTER CONTAINER)
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 300, 0, 450) -- Increased height for search bar
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -225)
+MainFrame.BackgroundColor3 = BACKGROUND_COLOR
+MainFrame.BackgroundTransparency = 0.15
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Selectable = true
+MainFrame.ClipsDescendants = true
+
+--// Store original size and position for restoring
+local originalSize = MainFrame.Size
+local originalPosition = MainFrame.Position
+
+--// ROUNDED CORNERS
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0.08, 0)
+MainCorner.Parent = MainFrame
+
+--// CYAN GLOW EFFECT (RADIATION LEAK)
+local Glow = Instance.new("ImageLabel")
+Glow.Image = "rbxassetid://5028857084"
+Glow.ScaleType = Enum.ScaleType.Slice
+Glow.SliceCenter = Rect.new(24,24,276,276)
+Glow.ImageColor3 = GUI_COLOR
+Glow.ImageTransparency = 0.7
+Glow.Size = UDim2.new(1, 48, 1, 48)
+Glow.Position = UDim2.new(0, -24, 0, -24)
+Glow.BackgroundTransparency = 1
+Glow.Parent = MainFrame
+
+--// TITLE BAR (DRAG HANDLE)
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 30)
+TitleBar.BackgroundColor3 = GUI_COLOR
+TitleBar.BackgroundTransparency = 0.3
+TitleBar.BorderSizePixel = 0
+
+--// ROUNDED TOP CORNERS FOR TITLE BAR
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0.08, 0)
+TitleCorner.Parent = TitleBar
+
+local Title = Instance.new("TextLabel")
+Title.Text = "@gblatz on discord"
+Title.Font = Enum.Font.GothamBold
+Title.TextColor3 = FONT_COLOR
+Title.TextSize = 14
+Title.Size = UDim2.new(1, -70, 1, 0)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+--// MINIMIZE BUTTON
+local MinimizeButton = Instance.new("TextButton")
+MinimizeButton.Text = "-"
+MinimizeButton.Font = Enum.Font.GothamBold
+MinimizeButton.TextSize = 20
+MinimizeButton.Size = UDim2.new(0, 30, 0, 30)
+MinimizeButton.Position = UDim2.new(1, -60, 0, 0)
+MinimizeButton.BackgroundColor3 = GUI_COLOR
+MinimizeButton.TextColor3 = FONT_COLOR
+
+--// ROUNDED CORNERS FOR MINIMIZE BUTTON
+local MinimizeCorner = Instance.new("UICorner")
+MinimizeCorner.CornerRadius = UDim.new(0.15, 0)
+MinimizeCorner.Parent = MinimizeButton
+
+--// CLOSE BUTTON (POISON PILL)
+local CloseButton = Instance.new("TextButton")
+CloseButton.Text = "X"
+CloseButton.Font = Enum.Font.GothamBlack
+CloseButton.TextSize = 18
+CloseButton.Size = UDim2.new(0, 30, 0, 30)
+CloseButton.Position = UDim2.new(1, -30, 0, 0)
+CloseButton.BackgroundColor3 = Color3.new(0.8, 0, 0)
+CloseButton.TextColor3 = FONT_COLOR
+
+--// ROUNDED CORNERS FOR CLOSE BUTTON
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0.15, 0)
+CloseCorner.Parent = CloseButton
+
+--// SEARCH BAR CONTAINER
+local SearchContainer = Instance.new("Frame")
+SearchContainer.Size = UDim2.new(1, -20, 0, 35)
+SearchContainer.Position = UDim2.new(0, 10, 0, 35)
+SearchContainer.BackgroundTransparency = 1
+
+-- SEARCH ICON
+local SearchIcon = Instance.new("ImageLabel")
+SearchIcon.Image = "rbxassetid://3926305904"  -- Magnifying glass icon
+SearchIcon.ImageRectOffset = Vector2.new(964, 324)
+SearchIcon.ImageRectSize = Vector2.new(36, 36)
+SearchIcon.Size = UDim2.new(0, 25, 0, 25)
+SearchIcon.Position = UDim2.new(0, 5, 0.5, -12.5)
+SearchIcon.BackgroundTransparency = 1
+SearchIcon.ImageColor3 = GUI_COLOR
+
+-- SEARCH INPUT
+local SearchBox = Instance.new("TextBox")
+SearchBox.Size = UDim2.new(1, -35, 1, 0)
+SearchBox.Position = UDim2.new(0, 30, 0, 0)
+SearchBox.PlaceholderText = "Search emotes..."
+SearchBox.Font = Enum.Font.Gotham
+SearchBox.TextColor3 = FONT_COLOR
+SearchBox.PlaceholderColor3 = Color3.new(0.7, 0.7, 0.7)
+SearchBox.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+SearchBox.BackgroundTransparency = 0.5
+SearchBox.TextSize = 14
+SearchBox.TextXAlignment = Enum.TextXAlignment.Left
+SearchBox.ClearTextOnFocus = false
+SearchBox.Text = ""
+
+-- SEARCH BOX ROUNDED CORNERS
+local SearchCorner = Instance.new("UICorner")
+SearchCorner.CornerRadius = UDim.new(0.15, 0)
+SearchCorner.Parent = SearchBox
+
+--// EMOTE SCROLL GRID
+local ScrollFrame = Instance.new("ScrollingFrame")
+ScrollFrame.Size = UDim2.new(1, -20, 1, -90)  -- Adjusted for search bar
+ScrollFrame.Position = UDim2.new(0, 10, 0, 75)  -- Positioned below search
+ScrollFrame.BackgroundTransparency = 1
+ScrollFrame.ScrollBarThickness = 4
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+
+--// ASSEMBLE THE BEAST
+TitleBar.Parent = MainFrame
+Title.Parent = TitleBar
+MinimizeButton.Parent = TitleBar
+CloseButton.Parent = TitleBar
+SearchContainer.Parent = MainFrame
+SearchIcon.Parent = SearchContainer
+SearchBox.Parent = SearchContainer
+ScrollFrame.Parent = MainFrame
+MainFrame.Parent = ScorpionGUI
+ScorpionGUI.Parent = player:WaitForChild("PlayerGui")
+
+--// MINIMIZE FUNCTIONALITY
+local minimized = false
+
+MinimizeButton.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    
+    if minimized then
+        MainFrame.Size = UDim2.new(0, 30, 0, 30)
+        MainFrame.Position = UDim2.new(0, MainFrame.AbsolutePosition.X, 0, MainFrame.AbsolutePosition.Y)
+        ScrollFrame.Visible = false
+        Glow.Visible = false
+        Title.Visible = false
+        SearchContainer.Visible = false
+        MinimizeButton.Text = "+"
+        MinimizeButton.Size = UDim2.new(1, 0, 1, 0)
+        MinimizeButton.Position = UDim2.new(0, 0, 0, 0)
+        CloseButton.Visible = false
+    else
+        MainFrame.Size = originalSize
+        MainFrame.Position = originalPosition
+        ScrollFrame.Visible = true
+        Glow.Visible = true
+        Title.Visible = true
+        SearchContainer.Visible = true
+        MinimizeButton.Text = "-"
+        MinimizeButton.Size = UDim2.new(0, 30, 0, 30)
+        MinimizeButton.Position = UDim2.new(1, -60, 0, 0)
+        CloseButton.Visible = true
+    end
+end)
+
+CloseButton.MouseButton1Click:Connect(function()
+    ScorpionGUI:Destroy()
+end)
+
+--// EMOTE BUTTON CREATION
+local buttonHeight = 55
+local buttonSpacing = 5
+local buttonInstances = {}
+
+--// FILTER FUNCTION FOR SEARCH
+local function filterEmotes(searchText)
+    searchText = string.lower(searchText)
+    local yOffset = 5
+    local visibleCount = 0
+    
+    for emoteName, button in pairs(buttonInstances) do
+        if searchText == "" or string.find(string.lower(emoteName), searchText, 1, true) then
+            button.Visible = true
+            button.Position = UDim2.new(0, 5, 0, yOffset)
+            yOffset = yOffset + buttonHeight + buttonSpacing
+            visibleCount = visibleCount + 1
+            
+            -- Highlight matching text
+            if searchText ~= "" then
+                local startPos, endPos = string.find(string.lower(emoteName), searchText, 1, true)
+                if startPos then
+                    local before = string.sub(emoteName, 1, startPos-1)
+                    local match = string.sub(emoteName, startPos, endPos)
+                    local after = string.sub(emoteName, endPos+1)
+                    button.Text = before .. "<font color='#" .. SEARCH_HIGHLIGHT:ToHex() .. "'>" .. match .. "</font>" .. after
+                else
+                    button.Text = emoteName
+                end
+            else
+                button.Text = emoteName
+            end
+        else
+            button.Visible = false
+        end
+    end
+    
+    -- Update scroll canvas size
+    ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, yOffset)
+end
+
+--// CREATE ALL EMOTE BUTTONS
+local yOffset = 5
+for emoteName, data in pairs(EMOTES) do
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(1, -10, 0, buttonHeight)
+    Button.Position = UDim2.new(0, 5, 0, yOffset)
+    Button.BackgroundColor3 = BACKGROUND_COLOR
+    Button.BackgroundTransparency = 0.7
+    Button.BorderColor3 = GUI_COLOR
+    Button.BorderSizePixel = 2
+    Button.Text = emoteName
+    Button.Font = Enum.Font.GothamMedium
+    Button.TextColor3 = GUI_COLOR
+    Button.TextSize = 12
+    Button.Name = emoteName
+    Button.RichText = true
+    
+    -- Add rounded corners to button
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0.08, 0)
+    ButtonCorner.Parent = Button
+    
+    -- Store reference
+    buttonInstances[emoteName] = Button
+    
+    -- CYAN PULSE ON HOVER
+    Button.MouseEnter:Connect(function()
+        if not data.playing then
+            Button.BackgroundColor3 = Color3.fromRGB(50, 50, 65)
+            Button.TextColor3 = Color3.fromRGB(100, 255, 255)
+        end
+    end)
+    
+    Button.MouseLeave:Connect(function()
+        if not data.playing then
+            Button.BackgroundColor3 = BACKGROUND_COLOR
+            Button.TextColor3 = GUI_COLOR
+        end
+    end)
+    
+    -- EMOTE TOGGLE FUNCTIONALITY
+    Button.MouseButton1Click:Connect(function()
+        local humanoid = player.Character and player.Character:FindFirstChild("Humanoid")
+        if humanoid then
+            if data.playing then
+                -- STOP EMOTE
+                if data.track then
+                    data.track:Stop()
+                    data.track = nil
+                end
+                data.playing = false
+            else
+                -- STOP ALL OTHER EMOTES FIRST
+                for otherName, otherData in pairs(EMOTES) do
+                    if otherData.playing and otherData.track then
+                        otherData.track:Stop()
+                        otherData.playing = false
+                        if buttonInstances[otherName] then
+                            buttonInstances[otherName].BackgroundColor3 = BACKGROUND_COLOR
+                            buttonInstances[otherName].TextColor3 = GUI_COLOR
+                            buttonInstances[otherName].Text = otherName
+                        end
+                    end
+                end
+                
+                -- PLAY NEW EMOTE
+                local anim = Instance.new("Animation")
+                anim.AnimationId = data.id
+                data.track = humanoid:LoadAnimation(anim)
+                data.track:Play()
+                data.playing = true
+                
+                -- AUTO-STOP DETECTION
+                data.track.Stopped:Connect(function()
+                    data.playing = false
+                    if buttonInstances[emoteName] then
+                        buttonInstances[emoteName].BackgroundColor3 = BACKGROUND_COLOR
+                        buttonInstances[emoteName].TextColor3 = GUI_COLOR
+                        buttonInstances[emoteName].Text = emoteName
+                    end
+                end)
+            end
+            
+            -- UPDATE BUTTON APPEARANCE
+            if data.playing then
+                Button.BackgroundColor3 = ACTIVE_COLOR
+                Button.TextColor3 = Color3.new(1, 1, 1)
+                Button.Text = "▶ "..emoteName.." ◀"
+            else
+                Button.BackgroundColor3 = BACKGROUND_COLOR
+                Button.TextColor3 = GUI_COLOR
+                Button.Text = emoteName
+            end
+        end
+    end)
+    
+    Button.Parent = ScrollFrame
+    yOffset = yOffset + buttonHeight + buttonSpacing
+end
+
+-- Set initial canvas size
+ScrollFrame.CanvasSize = UDim2.new(0, 0, 0, yOffset)
+
+--// SEARCH FUNCTIONALITY
+SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    filterEmotes(SearchBox.Text)
+end)
+
+-- Initial filter to show all emotes
+filterEmotes("")
+
+--// DRAG MECHANISM
+local dragging = false
+local dragInput, dragStart, startPos
+
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+TitleBar.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        dragInput = input
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and input == dragInput then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
